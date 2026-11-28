@@ -4679,8 +4679,8 @@ void P_DoJump(player_t *player, boolean soundandstate, boolean allowflip)
 	if (player->pflags & PF_SPINNING)
 	{
 		player->pflags &= ~PF_SPINNING;
-		player->mo->momx = FixedMul(player->mo->momx, 9*FRACUNIT/10);
-		player->mo->momy = FixedMul(player->mo->momy, 9*FRACUNIT/10);
+		player->mo->momx = FixedMul(player->mo->momx, 24*FRACUNIT/25);
+		player->mo->momy = FixedMul(player->mo->momy, 24*FRACUNIT/25);
 	}
 
 	player->jerboatime = 0;

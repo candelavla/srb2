@@ -332,11 +332,11 @@ static boolean P_SetPlayerMobjState(mobj_t *mobj, statenum_t state)
 			if (player->panim == PA_FALL)
 			{
 				speed = FixedDiv(abs(mobj->momz), mobj->scale);
-				if (speed < 9<<FRACBITS)
+				if (speed < 11<<FRACBITS)
 					mobj->tics = 4;
-				else if (speed < 18<<FRACBITS)
+				else if (speed < 23<<FRACBITS)
 					mobj->tics = 3;
-				else if (speed < 32<<FRACBITS)
+				else if (speed < 35<<FRACBITS)
 					mobj->tics = 2;
 				else
 					mobj->tics = 1;
@@ -3151,7 +3151,7 @@ boolean P_SceneryZMovement(mobj_t *mo)
 boolean P_CanRunOnWater(player_t *player, ffloor_t *rover)
 {
 	if (!(rover->fofflags & FOF_SWIMMABLE) || (player->mo->eflags & MFE_UNDERWATER) || (player->pflags & (PF_SPINNING|PF_SLIDING)) || player->powers[pw_carry] || player->panim == PA_PAIN
-	|| P_GetPlayerControlDirection(player) != 1 || abs(player->mo->momz) >= FixedMul(25<<FRACBITS, player->mo->scale))
+	|| P_GetPlayerControlDirection(player) != 1 || (player->speed>>1) <= abs(player->mo->momz))
 		return false;
 
 	if ((player->powers[pw_super] || (player->charflags & SF_RUNONWATER) || player->dashmode >= DASHMODE_THRESHOLD) && player->speed >= FixedMul(player->runspeed, player->mo->scale))
@@ -3338,10 +3338,9 @@ void P_MobjCheckWater(mobj_t *mobj)
 			}
 
 			// waterskip
-			if (p && p->speed/2 > abs(mobj->momz)
-				&& ((p->pflags & (PF_SPINNING|PF_JUMPED)) == PF_SPINNING)
-				&& ((!(mobj->eflags & MFE_VERTICALFLIP) && thingtop - mobj->momz > mobj->watertop)
-				|| ((mobj->eflags & MFE_VERTICALFLIP) && mobj->z - mobj->momz < mobj->waterbottom)))
+			if (p && ((p->pflags & (PF_SPINNING|PF_JUMPED)) == PF_SPINNING) && p->speed >= FixedMul(23<<FRACBITS, mobj->scale) && (p->speed>>1) > abs(mobj->momz)
+			&& ((!(mobj->eflags & MFE_VERTICALFLIP) && thingtop - mobj->momz > mobj->watertop)
+			|| ((mobj->eflags & MFE_VERTICALFLIP) && mobj->z - mobj->momz < mobj->waterbottom)))
 			{
 				mobj->momz = -mobj->momz/2;
 
