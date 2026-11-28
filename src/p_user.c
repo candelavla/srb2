@@ -6256,7 +6256,7 @@ setaccel3d:
 	if (player->fly1)
 		topspeed = FixedMul(topspeed, 11*FRACUNIT/16);
 
-	if ((spin && onground) || slide) // Prevent gaining speed whilst rolling!
+	if (spin && onground) // Prevent gaining speed whilst rolling!
 		topspeed = oldMagnitude;
 
 	// Forward movement
@@ -6345,17 +6345,21 @@ setaccel3d:
 		if (abs(angdiff) > FRACUNIT>>1 && abs(angdiff) < FRACUNIT*144)
 		{
 			fixed_t newang = ang1;
-			fixed_t turnspd = FixedMul(2<<FRACBITS, player->mo->movefactor);
+			fixed_t turnspd = 2<<FRACBITS;
 			boolean traction = onground;
 
 			if (spin)
 			{
+				if (traction && player->mo->friction > ORIG_FRICTION)
+				{
+					turnspd >>= 1;
+				}
 				turnspd -= FRACUNIT>>3;
 				traction = false;
 			}
 			else if (slide)
 			{
-				turnspd <<= 2;
+				turnspd += 4<<FRACBITS;
 				traction = false;
 			}
 
@@ -6365,10 +6369,13 @@ setaccel3d:
 				traction = false;
 			}
 
-
-			if (traction && player->mo->friction <= ORIG_FRICTION)
+			if (traction)
 			{
 				turnspd += FRACUNIT>>1;
+				if (player->mo->friction > ORIG_FRICTION)
+				{
+					turnspd >>= 1;
+				}
 				if (totalcontrol < 50)
 				{
 					turnspd += (50-totalcontrol)*(FRACUNIT>>4);
@@ -12538,7 +12545,7 @@ void P_PlayerThink(player_t *player)
 	{
 		tic_t prevdashmode = dashmode;
 		boolean above = (player->speed >= FixedMul(skins[player->skin]->normalspeed>>1, player->mo->scale)) || (player->pflags & PF_STARTDASH);
-		boolean notfloating = (onground || (player->mo->eflags & MFE_JUSTHITFLOOR));
+		boolean notfloating = (onground && !(player->pflags & (PF_JUMPED|PF_SPINNING)));
 
 		if (above && notfloating)
 		{
