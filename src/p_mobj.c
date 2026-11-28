@@ -3151,7 +3151,7 @@ boolean P_SceneryZMovement(mobj_t *mo)
 boolean P_CanRunOnWater(player_t *player, ffloor_t *rover)
 {
 	if (!(rover->fofflags & FOF_SWIMMABLE) || (player->mo->eflags & MFE_UNDERWATER) || (player->pflags & (PF_SPINNING|PF_SLIDING)) || player->powers[pw_carry] || player->panim == PA_PAIN
-	|| abs(player->mo->momz) >= FixedMul(25<<FRACBITS, player->mo->scale))
+	|| P_GetPlayerControlDirection(player) != 1 || abs(player->mo->momz) >= FixedMul(25<<FRACBITS, player->mo->scale))
 		return false;
 
 	if ((player->powers[pw_super] || (player->charflags & SF_RUNONWATER) || player->dashmode >= DASHMODE_THRESHOLD) && player->speed >= FixedMul(player->runspeed, player->mo->scale))
@@ -3159,7 +3159,7 @@ boolean P_CanRunOnWater(player_t *player, ffloor_t *rover)
 	else if (player->speed < FixedMul(54<<FRACBITS, player->mo->scale))
 		return false;
 
-	boolean flip = player->mo->eflags & MFE_VERTICALFLIP;
+	boolean flip = (player->mo->eflags & MFE_VERTICALFLIP);
 	fixed_t surfaceheight = flip ? P_GetFFloorBottomZAt(rover, player->mo->x, player->mo->y) : P_GetFFloorTopZAt(rover, player->mo->x, player->mo->y);
 	fixed_t playerbottom = flip ? (player->mo->z + player->mo->height) : player->mo->z;
 	boolean doifit = flip ? (surfaceheight - player->mo->floorz >= player->mo->height) : (player->mo->ceilingz - surfaceheight >= player->mo->height);
