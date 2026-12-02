@@ -2,7 +2,7 @@
 //-----------------------------------------------------------------------------
 // Copyright (C) 1993-1996 by id Software, Inc.
 // Copyright (C) 1998-2000 by DooM Legacy Team.
-// Copyright (C) 1999-2024 by Sonic Team Junior.
+// Copyright (C) 1999-2026 by Sonic Team Junior.
 //
 // This program is free software distributed under the
 // terms of the GNU General Public License, version 2.
@@ -238,6 +238,7 @@ mobj_t *hunt3;
 UINT32 countdown, countdown2; // for racing
 
 fixed_t gravity;
+fixed_t mapobjectscale;
 
 INT16 autobalance; //for CTF team balance
 INT16 teamscramble; //for CTF team scramble
@@ -3569,7 +3570,7 @@ void G_DoReborn(INT32 playernum)
 
 void G_AddPlayer(INT32 playernum)
 {
-	INT32 countplayers = 0, notexiting = 0;
+	INT32 countplayers = 0, exiting = 0;
 
 	player_t *p = &players[playernum];
 
@@ -3584,11 +3585,14 @@ void G_AddPlayer(INT32 playernum)
 
 			if (players[i].bot == BOT_2PAI || players[i].bot == BOT_2PHUMAN) // ignore dumb, stupid tails
 				continue;
+				
+			if (i != playernum) // don't count YOURSELF or else this code is pointless!
+			{
+				countplayers++;
 
-			countplayers++;
-
-			if (!players[i].exiting)
-				notexiting++;
+				if ((players[i].pflags & PF_FINISHED) || players[i].exiting)
+					exiting++;
+			}
 
 			if (!(cv_coopstarposts.value && G_GametypeUsesCoopStarposts() && (p->starpostnum < players[i].starpostnum)))
 				continue;
@@ -3610,7 +3614,7 @@ void G_AddPlayer(INT32 playernum)
 	if (G_GametypeUsesLives() || ((netgame || multiplayer) && (gametyperules & GTR_FRIENDLY)))
 		p->lives = cv_startinglives.value;
 
-	if ((countplayers && !notexiting) || G_IsSpecialStage(gamemap))
+	if ((exiting && countplayers == exiting) || G_IsSpecialStage(gamemap)) // spawn as exiting if everyone else is already exiting or are in a special stage
 		P_DoPlayerExit(p, false);
 }
 

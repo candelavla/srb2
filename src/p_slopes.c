@@ -1184,6 +1184,8 @@ void P_HandleSlopeLanding(mobj_t *thing, pslope_t *slope)
 void P_ButteredSlope(mobj_t *mo)
 {
 	fixed_t thrust;
+	const fixed_t momx = FixedDiv(mo->momx, mo->scale);
+	const fixed_t momy = FixedDiv(mo->momy, mo->scale);
 
 	if (!mo->standingslope)
 		return;
@@ -1213,7 +1215,7 @@ void P_ButteredSlope(mobj_t *mo)
 	}
 
 	// get the gravity strength for the object
-	thrust = FixedMul(thrust, abs(P_GetMobjGravity(mo)));
+	thrust = FixedMul(thrust, abs(FixedDiv(P_GetMobjGravity(mo), mo->scale)));
 
 	P_Thrust(mo, mo->standingslope->xydirection, thrust);
 }
