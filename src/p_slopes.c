@@ -1184,8 +1184,6 @@ void P_HandleSlopeLanding(mobj_t *thing, pslope_t *slope)
 void P_ButteredSlope(mobj_t *mo)
 {
 	fixed_t thrust;
-	const fixed_t momx = FixedDiv(mo->momx, mo->scale);
-	const fixed_t momy = FixedDiv(mo->momy, mo->scale);
 
 	if (!mo->standingslope)
 		return;

@@ -11766,7 +11766,7 @@ void A_BrakLobShot(void *data)
 
 	// Look up actor's current gravity situation
 	// TODO: Use P_GetMobjGravity here?
-	g = FixedMul(FixedMul(gravity, P_GetSectorGravityFactor(actor->subsector->sector)), actor->scale););
+	g = FixedMul(FixedMul(gravity, P_GetSectorGravityFactor(actor->subsector->sector)), actor->scale);
 	
 	// reveries gravity bonus
 	g = FixedMul(11*FRACUNIT/8, g);

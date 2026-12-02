@@ -7958,7 +7958,6 @@ void P_BlackOw(player_t *player)
 {
 	INT32 i;
 	const fixed_t nukedist = FixedMul(3000<<FRACBITS, player->mo->scale);
-	fixed_t nukedist = 3000<<FRACBITS;
 
 	S_StartSoundFromMobj(player->mo, sfx_bkpoof); // Sound the BANG!
 
