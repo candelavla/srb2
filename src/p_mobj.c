@@ -4568,6 +4568,7 @@ static void P_Boss4MoveSpikeballs(mobj_t *mobj, angle_t angle, fixed_t fz)
 	fixed_t dist, bz = mobj->watertop+FixedMul((24<<FRACBITS), mobj->scale);
 	const fixed_t startDist = FixedMul(172*FRACUNIT, mobj->scale);
 	const fixed_t addDist = FixedMul(128*FRACUNIT, mobj->scale);
+	while ((base = base->tracer))
 	{
 		for (seg = base, dist = startDist, s = 9; seg; seg = seg->hnext, dist += addDist, --s)
 		{
