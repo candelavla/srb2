@@ -1041,7 +1041,7 @@ static void ST_drawInput(void)
 
 	INT32 x = hudinfo[HUD_INPUT].x, y = hudinfo[HUD_INPUT].y;
 
-	if (hu_showscores)
+	if (hu_showscores || !stplyr->mo)
 		return;
 
 	if (stplyr->powers[pw_carry] == CR_NIGHTSMODE)
@@ -1179,63 +1179,72 @@ static void ST_drawInput(void)
 	drawbutt(26,-3, BT_SHIELD, 'P' ); // Draw "P" for Peelout
 
 	V_DrawFill(x+16+4, y+8, 21, 10, flags|20); // sundial backing
-	if (stplyr->mo)
+
+	UINT8 i, precision;
+	angle_t ang = (stplyr->powers[pw_carry] == CR_NIGHTSMODE)
+	? (FixedAngle((stplyr->flyangle-90)<<FRACBITS)>>ANGLETOFINESHIFT)
+	: (stplyr->mo->angle - R_PointToAngle(stplyr->mo->x, stplyr->mo->y))>>ANGLETOFINESHIFT;
+	fixed_t xcomp = FINESINE(ang)>>13;
+	fixed_t ycomp = FINECOSINE(ang)>>14;
+	if (ycomp == 4)
+		ycomp = 3;
+
+	if (ycomp > 0)
+		V_DrawFill(x+16+13-xcomp, y+11-ycomp, 3, 3, V_PERPLAYER|accent); // point (behind)
+
+	precision = max(3, abs(xcomp));
+	for (i = 0; i < precision; i++) // line
 	{
-		UINT8 i, precision;
-		angle_t ang = (stplyr->powers[pw_carry] == CR_NIGHTSMODE)
-		? (FixedAngle((stplyr->flyangle-90)<<FRACBITS)>>ANGLETOFINESHIFT)
-		: (stplyr->mo->angle - R_PointToAngle(stplyr->mo->x, stplyr->mo->y))>>ANGLETOFINESHIFT;
-		fixed_t xcomp = FINESINE(ang)>>13;
-		fixed_t ycomp = FINECOSINE(ang)>>14;
-		if (ycomp == 4)
-			ycomp = 3;
-
-		if (ycomp > 0)
-			V_DrawFill(x+16+13-xcomp, y+11-ycomp, 3, 3, V_PERPLAYER|accent); // point (behind)
-
-		precision = max(3, abs(xcomp));
-		for (i = 0; i < precision; i++) // line
-		{
-			V_DrawFill(x+16+14-(i*xcomp)/precision,
-				y+12-(i*ycomp)/precision,
-				1, 1, flags|16);
-		}
-
-		if (ycomp <= 0)
-			V_DrawFill(x+16+13-xcomp, y+11-ycomp, 3, 3, V_PERPLAYER|accent); // point (in front)
+		V_DrawFill(x+16+14-(i*xcomp)/precision,
+			y+12-(i*ycomp)/precision,
+			1, 1, flags|16);
 	}
+
+	if (ycomp <= 0)
+		V_DrawFill(x+16+13-xcomp, y+11-ycomp, 3, 3, V_PERPLAYER|accent); // point (in front)
 
 #undef drawbutt
 
 	// text above
 	x -= 2;
 	y -= 13;
-	if (stplyr->powers[pw_carry] != CR_NIGHTSMODE)
+	if (stplyr->powers[pw_carry] != CR_NIGHTSMODE && !(stplyr->mo->flags2 & MF2_TWOD) && !twodlevel)
 	{
-		switch (P_ControlStyle(stplyr))
+		boolean ply1 = (stplyr == &players[displayplayer]);
+		boolean ply2 = (splitscreen && !ply1 && stplyr == &players[secondarydisplayplayer]);
+
+		if ((ply1 && cv_directionchar[0].value == 2) || (ply2 && cv_directionchar[1].value == 2))
 		{
-			case CS_LMAOGALOG:
-				V_DrawThinString(x, y, flags, "EANUAL");
-				y -= 8;
-				break;
+			V_DrawThinString(x, y, flags, "LOCKED");
+			y -= 8;	
+		}
+		else if ((ply1 && !cv_chasecam.value) || (ply2 && !cv_chasecam2.value))
+		{
+			V_DrawThinString(x, y, flags, "FIRST-PERSON");
+			y -= 8;	
+		}
+		else
+		{
+			switch (P_ControlStyle(stplyr))
+			{
+				case CS_SIMPLE:
+					V_DrawThinString(x, y, flags, "AUTOMATIC");
+					y -= 8;
+					break;
 
-			case CS_SIMPLE:
-				V_DrawThinString(x, y, flags, "AUTOMATIC");
-				y -= 8;
-				break;
+				case CS_STANDARD:
+					V_DrawThinString(x, y, flags, "WANUAL");
+					y -= 8;
+					break;
 
-			case CS_STANDARD:
-				V_DrawThinString(x, y, flags, "WANUAL");
-				y -= 8;
-				break;
+				case CS_LEGACY:
+					V_DrawThinString(x, y, flags, "MANUAL");
+					y -= 8;
+					break;
 
-			case CS_LEGACY:
-				V_DrawThinString(x, y, flags, "MANUAL");
-				y -= 8;
-				break;
-
-			default:
-				break;
+				default:
+					break;
+			}
 		}
 	}
 	if (!demosynced) // should always be last, so it doesn't push anything else around

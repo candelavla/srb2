@@ -1334,7 +1334,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	// these ones used for multiple conditions
 	boolean turnleft, turnright, strafelkey, straferkey, movefkey, movebkey, mouseaiming;
 	boolean analogaxismove, digitalaxismove, thisjoyaiming;
-	boolean strafeisturn; // Simple controls only
+	boolean strafeisturn;
 	player_t *player = &players[ssplayer == 2 ? secondarydisplayplayer : consoleplayer];
 	camera_t *thiscam = ((ssplayer == 1 || player->bot == BOT_2PHUMAN) ? &camera : &camera2);
 	angle_t *myangle = (ssplayer == 1 ? &localangle : &localangle2);
@@ -1388,7 +1388,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	if (menuactive || CON_Ready() || chat_on)
 		mdx = mdy = mldy = 0;
 
-	strafeisturn = controlstyle == CS_SIMPLE && ticcmd_centerviewdown[forplayer] &&
+	strafeisturn = ticcmd_centerviewdown[forplayer] &&
 		((cv_cam_lockedinput[forplayer].value && !ticcmd_ztargetfocus[forplayer]) || (player->pflags & PF_STARTDASH)) &&
 		!player->climbing && player->powers[pw_carry] != CR_MINECART;
 
@@ -1498,7 +1498,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 		if (analogaxismove && lookjoystickvector.xaxis != 0)
 		{
 			// JOYAXISRANGE is supposed to be 32767 (divide by 32768)
-			side += ((lookjoystickvector.xaxis * sidemove[1]) >> 15);
+			side += ((lookjoystickvector.xaxis * sidemove[tspeed]) >> 15);
 		}
 	}
 	else
@@ -1556,7 +1556,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	else if (analogaxismove && movejoystickvector.xaxis != 0)
 	{
 		// JOYAXISRANGE is supposed to be 32767 (divide by 32768)
-		side += ((movejoystickvector.xaxis * sidemove[1]) >> 15);
+		side += ((movejoystickvector.xaxis * sidemove[tspeed]) >> 15);
 	}
 
 	// forward with key or button
@@ -1571,7 +1571,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 		forward -= forwardmove[speed];
 
 	if (analogaxismove && movejoystickvector.yaxis != 0)
-		forward -= ((movejoystickvector.yaxis * forwardmove[1]) >> 15); // ANALOG!
+		forward -= ((movejoystickvector.yaxis * forwardmove[speed]) >> 15); // ANALOG!
 
 	// some people strafe left & right with mouse buttons
 	// those people are weird
@@ -1635,12 +1635,12 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 		return;
 	}
 
-	// Centerview can be a toggle in simple mode!
+	// Centerview can be a toggle!
 	{
 		static boolean last_centerviewdown[2], centerviewhold[2]; // detect taps for toggle behavior
 		boolean down = G_PlayerInputDown(forplayer, GC_CENTERVIEW);
 
-		if (!(controlstyle == CS_SIMPLE && cv_cam_centertoggle[forplayer].value))
+		if (!cv_cam_centertoggle[forplayer].value)
 			centerviewdown = down;
 		else
 		{
@@ -1657,7 +1657,7 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 
 	if (centerviewdown)
 	{
-		if (controlstyle == CS_SIMPLE && !ticcmd_centerviewdown[forplayer] && !G_RingSlingerGametype())
+		if (!ticcmd_centerviewdown[forplayer])
 		{
 			CV_SetValue(&cv_directionchar[forplayer], 2);
 			cmd->angleturn = (INT16)((player->mo->angle - *myangle) >> 16);
@@ -1671,11 +1671,8 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	}
 	else if (ticcmd_centerviewdown[forplayer])
 	{
-		if (controlstyle == CS_SIMPLE)
-		{
-			P_SetTarget(&ticcmd_ztargetfocus[forplayer], NULL);
-			CV_SetValue(&cv_directionchar[forplayer], 1);
-		}
+		P_SetTarget(&ticcmd_ztargetfocus[forplayer], NULL);
+		CV_SetValue(&cv_directionchar[forplayer], 1);
 
 		ticcmd_centerviewdown[forplayer] = false;
 	}
@@ -1740,14 +1737,14 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 		}
 	}
 
-	if (ticcmd_centerviewdown[forplayer] && chasecam)
+	if (ticcmd_centerviewdown[forplayer])
 	{
 		if (controlstyle == CS_SIMPLE)
 			controlstyle = CS_LEGACY;
 	}
 	else if (cv_directionchar[forplayer].value == 2)
 	{
-		if (P_MobjWasRemoved(ticcmd_ztargetfocus[forplayer]) || !chasecam)
+		if (P_MobjWasRemoved(ticcmd_ztargetfocus[forplayer]))
 		{
 			P_SetTarget(&ticcmd_ztargetfocus[forplayer], NULL);
 			CV_SetValue(&cv_directionchar[forplayer], 1);
@@ -2078,49 +2075,66 @@ static void UserAnalog2_OnChange(void)
 {
 	if (botingame)
 		return;
+
 	if (cv_useranalog[1].value)
-		CV_SetValue(&cv_analog[1], 1);
+		CV_SetValue(&cv_analog[1], 1);	
 	else
 		CV_SetValue(&cv_analog[1], 0);
 }
 
 static void Analog_OnChange(void)
 {
-	if (!cv_cam_dist.string)
-		return;
-
 	// cameras are not initialized at this point
 
-	if (!cv_chasecam.value && cv_analog[0].value) {
-		CV_SetValue(&cv_analog[0], 0);
-		return;
+	if (cv_analog[0].value)
+	{
+		if (!cv_chasecam.value)
+		{
+			CV_SetValue(&cv_analog[0], 0);
+			return;
+		}
+		CV_SetValue(&cv_directionchar[0], 1);
 	}
+	
+	if (!cv_cam_dist.string)
+		return;
 
 	SendWeaponPref();
 }
 
 static void Analog2_OnChange(void)
 {
-	if (!(splitscreen || botingame) || !cv_cam2_dist.string)
-		return;
-
 	// cameras are not initialized at this point
 
-	if (!cv_chasecam2.value && cv_analog[1].value) {
-		CV_SetValue(&cv_analog[1], 0);
-		return;
+	if (cv_analog[0].value)
+	{
+		if (!cv_chasecam2.value)
+		{
+			CV_SetValue(&cv_analog[1], 0);
+			return;
+		}
+		CV_SetValue(&cv_directionchar[1], 1);
 	}
+	
+	if (!(splitscreen || botingame) || !cv_cam2_dist.string)
+		return;
 
 	SendWeaponPref2();
 }
 
 static void DirectionChar_OnChange(void)
 {
+	if (!cv_directionchar[0].value)
+		CV_SetValue(&cv_useranalog[0], 0);	
+
 	SendWeaponPref();
 }
 
 static void DirectionChar2_OnChange(void)
 {
+	if (!cv_directionchar[1].value)
+		CV_SetValue(&cv_useranalog[1], 0);	
+
 	SendWeaponPref2();
 }
 

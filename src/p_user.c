@@ -12165,7 +12165,7 @@ void P_PlayerThink(player_t *player)
 		else if (!(player->pflags & PF_DIRECTIONCHAR)
 		|| (player->climbing) // stuff where the direction is forced at all times
 		|| (twodlevel || player->mo->flags2 & MF2_TWOD) // keep things synchronised up there, since the camera IS seperate from player motion when that happens
-		|| G_RingSlingerGametype()) // no firing rings in directions your player isn't aiming
+		|| (G_RingSlingerGametype() && P_ControlStyle(player) == CS_STANDARD)) // no firing rings in directions your player isn't aiming
 			player->drawangle = player->mo->angle;
 		else if (P_PlayerInPain(player))
 			;

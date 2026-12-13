@@ -1174,8 +1174,8 @@ static menuitem_t OP_MouseOptionsMenu[] =
 	{IT_STRING | IT_CVAR, NULL, "Use Mouse",        &cv_usemouse,         10},
 
 
-	{IT_STRING | IT_CVAR, NULL, "First-Person MouseLook", &cv_alwaysfreelook,   30},
-	{IT_STRING | IT_CVAR, NULL, "Third-Person MouseLook", &cv_chasefreelook,   40},
+	{IT_STRING | IT_CVAR, NULL, "First-Person Free Look", &cv_alwaysfreelook,   30},
+	{IT_STRING | IT_CVAR, NULL, "Third-Person Free Look", &cv_chasefreelook,   40},
 	{IT_STRING | IT_CVAR, NULL, "Mouse Move",       &cv_mousemove,        50},
 	{IT_STRING | IT_CVAR, NULL, "Invert Y Axis",     &cv_invertmouse,      60},
 	{IT_STRING | IT_CVAR | IT_CV_SLIDER,
@@ -1189,8 +1189,8 @@ static menuitem_t OP_Mouse2OptionsMenu[] =
 	{IT_STRING | IT_CVAR, NULL, "Use Mouse 2",      &cv_usemouse2,        10},
 	{IT_STRING | IT_CVAR, NULL, "Second Mouse Serial Port",
 	                                                &cv_mouse2port,       20},
-	{IT_STRING | IT_CVAR, NULL, "First-Person MouseLook", &cv_alwaysfreelook2,  30},
-	{IT_STRING | IT_CVAR, NULL, "Third-Person MouseLook", &cv_chasefreelook2,  40},
+	{IT_STRING | IT_CVAR, NULL, "First-Person Free Look", &cv_alwaysfreelook2,  30},
+	{IT_STRING | IT_CVAR, NULL, "Third-Person Free Look", &cv_chasefreelook2,  40},
 	{IT_STRING | IT_CVAR, NULL, "Mouse Move",       &cv_mousemove2,       50},
 	{IT_STRING | IT_CVAR, NULL, "Invert Y Axis",     &cv_invertmouse2,     60},
 	{IT_STRING | IT_CVAR | IT_CV_SLIDER,
@@ -1200,42 +1200,6 @@ static menuitem_t OP_Mouse2OptionsMenu[] =
 };
 
 static menuitem_t OP_CameraOptionsMenu[] =
-{
-	{IT_HEADER,            NULL, "General Toggles", NULL, 0},
-	{IT_STRING  | IT_CVAR, NULL, "Third-person Camera"  , &cv_chasecam , 6},
-	{IT_STRING  | IT_CVAR, NULL, "Flip Camera with Gravity"  , &cv_flipcam , 11},
-	{IT_STRING  | IT_CVAR, NULL, "Dash Catchup Delay"  , &cv_cam_delay , 16},
-	{IT_STRING  | IT_CVAR, NULL, "Downhill Slope Adjustment", &cv_cam_adjust, 21},
-
-	{IT_HEADER,                                NULL, "Camera Positioning", NULL, 30},
-	{IT_STRING  | IT_CVAR | IT_CV_INTEGERSTEP, NULL, "Camera Distance", &cv_cam_savedist[0][0], 36},
-	{IT_STRING  | IT_CVAR | IT_CV_INTEGERSTEP, NULL, "Camera Height", &cv_cam_saveheight[0][0], 41},
-	{IT_STRING  | IT_CVAR | IT_CV_FLOATSLIDER, NULL, "Camera Spacial Speed", &cv_cam_speed, 46},
-	{IT_STRING  | IT_CVAR | IT_CV_FLOATSLIDER, NULL, "Rotation Speed", &cv_cam_turnmultiplier, 51},
-
-	{IT_HEADER,            NULL, "Display Options", NULL, 60},
-	{IT_STRING  | IT_CVAR, NULL, "Crosshair", &cv_crosshair, 66},
-};
-
-static menuitem_t OP_Camera2OptionsMenu[] =
-{
-	{IT_HEADER,            NULL, "General Toggles", NULL, 0},
-	{IT_STRING  | IT_CVAR, NULL, "Third-person Camera"  , &cv_chasecam2 , 6},
-	{IT_STRING  | IT_CVAR, NULL, "Flip View in Reverse Gravity"  , &cv_flipcam2 , 11},
-	{IT_STRING  | IT_CVAR, NULL, "Dash Catchup Delay"  , &cv_cam2_delay , 16},
-	{IT_STRING  | IT_CVAR, NULL, "Slope Angle Adjustment", &cv_cam2_adjust, 21},
-
-	{IT_HEADER,                                NULL, "Camera Positioning", NULL, 30},
-	{IT_STRING  | IT_CVAR | IT_CV_INTEGERSTEP, NULL, "Camera Distance", &cv_cam_savedist[0][1], 36},
-	{IT_STRING  | IT_CVAR | IT_CV_INTEGERSTEP, NULL, "Camera Height", &cv_cam_saveheight[0][1], 41},
-	{IT_STRING  | IT_CVAR | IT_CV_FLOATSLIDER, NULL, "Camera Spacial Speed", &cv_cam2_speed, 46},
-	{IT_STRING  | IT_CVAR | IT_CV_FLOATSLIDER, NULL, "Rotation Speed", &cv_cam2_turnmultiplier, 51},
-
-	{IT_HEADER,            NULL, "Display Options", NULL, 60},
-	{IT_STRING  | IT_CVAR, NULL, "Crosshair", &cv_crosshair2, 66},
-};
-
-static menuitem_t OP_CameraExtendedOptionsMenu[] =
 {
 	{IT_HEADER,            NULL, "General Toggles", NULL, 0},
 	{IT_STRING  | IT_CVAR, NULL, "Third-person Camera"  , &cv_chasecam , 6},
@@ -1262,7 +1226,7 @@ static menuitem_t OP_CameraExtendedOptionsMenu[] =
 	{IT_STRING  | IT_CVAR, NULL, "Crosshair", &cv_crosshair, 111},
 };
 
-static menuitem_t OP_Camera2ExtendedOptionsMenu[] =
+static menuitem_t OP_Camera2OptionsMenu[] =
 {
 	{IT_HEADER,            NULL, "General Toggles", NULL, 0},
 	{IT_STRING  | IT_CVAR, NULL, "Third-person Camera"  , &cv_chasecam2 , 6},
@@ -4511,8 +4475,8 @@ static void M_DrawGenericMenu(void)
 	}
 }
 
-const char *PlaystyleNames[4] = {"Manual", "\x86Wanual\x80", "Automatic", "\x86¿Eanual?\x80"};
-const char *PlaystyleDesc[4] = {
+const char *PlaystyleNames[3] = {"Manual", "\x86Wanual\x80", "Automatic"};
+const char *PlaystyleDesc[3] = {
 	// Manual
 	"A full control play style, best\n"
 	"used with keyboard and mouse.\n"
@@ -4546,15 +4510,6 @@ const char *PlaystyleDesc[4] = {
 	"Hold \x82" "Center View\x80 to strafe and\n"
 	"lock the camera behind the player.\n"
 	"This can also lock-on to bosses!"
-	,
-
-	// ¿Eanual?
-	"\n"
-	"\n"
-	"Old Analog has been removed."
-	"\n"
-	"\n"
-	"Please change to another style."
 };
 
 static UINT8 playstyle_activeplayer = 0, playstyle_currentchoice = 0;
@@ -4567,35 +4522,13 @@ static void M_DrawControlsDefMenu(void)
 
 	if (currentMenu == &OP_P1ControlsDef)
 	{
-		opt = cv_directionchar[0].value ? 1 : 0;
-		opt = playstyle_currentchoice = cv_useranalog[0].value ? 3 - opt : opt;
-
-		if (opt == 2)
-		{
-			OP_CameraOptionsDef.menuitems = OP_CameraExtendedOptionsMenu;
-			OP_CameraOptionsDef.numitems = sizeof (OP_CameraExtendedOptionsMenu) / sizeof (menuitem_t);
-		}
-		else
-		{
-			OP_CameraOptionsDef.menuitems = OP_CameraOptionsMenu;
-			OP_CameraOptionsDef.numitems = sizeof (OP_CameraOptionsMenu) / sizeof (menuitem_t);
-		}
+		OP_CameraOptionsDef.menuitems = OP_CameraOptionsMenu;
+		OP_CameraOptionsDef.numitems = sizeof (OP_CameraOptionsMenu) / sizeof (menuitem_t);
 	}
 	else
 	{
-		opt = cv_directionchar[1].value ? 1 : 0;
-		opt = playstyle_currentchoice = cv_useranalog[1].value ? 3 - opt : opt;
-
-		if (opt == 2)
-		{
-			OP_Camera2OptionsDef.menuitems = OP_Camera2ExtendedOptionsMenu;
-			OP_Camera2OptionsDef.numitems = sizeof (OP_Camera2ExtendedOptionsMenu) / sizeof (menuitem_t);
-		}
-		else
-		{
-			OP_Camera2OptionsDef.menuitems = OP_Camera2OptionsMenu;
-			OP_Camera2OptionsDef.numitems = sizeof (OP_Camera2OptionsMenu) / sizeof (menuitem_t);
-		}
+		OP_Camera2OptionsDef.menuitems = OP_Camera2OptionsMenu;
+		OP_Camera2OptionsDef.numitems = sizeof (OP_Camera2OptionsMenu) / sizeof (menuitem_t);
 	}
 
 	V_DrawRightAlignedString(BASEVIDWIDTH - currentMenu->x, currentMenu->y + 80, V_YELLOWMAP, PlaystyleNames[opt]);
