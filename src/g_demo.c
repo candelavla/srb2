@@ -1589,7 +1589,6 @@ void G_BeginRecording(void)
 		}
 		if (cv_usegamepad[0].value)
 			buf |= 0x10;
-		CV_SetValue(&cv_showinputjoy, !!(cv_usegamepad[0].value));
 
 		WRITEUINT8(demo_p,buf);
 		player->pflags = pflags;
@@ -2223,7 +2222,6 @@ void G_DoPlayDemo(char *defdemoname)
 			pflags |= PF_DIRECTIONCHAR;
 		if (buf & 0x08)
 			pflags |= PF_AUTOBRAKE;
-		CV_SetValue(&cv_showinputjoy, !!(buf & 0x10));
 	}
 
 	// net var data

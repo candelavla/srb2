@@ -1312,8 +1312,8 @@ static void G_HandleAxisDeadZone(UINT8 playernum, joystickvector2_t *joystickvec
 INT32 localaiming, localaiming2;
 angle_t localangle, localangle2;
 
-static fixed_t forwardmove[2] = {25<<FRACBITS>>16, 50<<FRACBITS>>16};
-static fixed_t sidemove[2] = {25<<FRACBITS>>16, 50<<FRACBITS>>16}; // faster!
+static fixed_t forwardmove[2] = {25, 50};
+static fixed_t sidemove[2] = {25, 50}; // faster!
 static fixed_t angleturn[3] = {640, 1280, 320}; // + slow turn
 static INT32 camtoggledelay[2] = {0, 0};
 
@@ -1491,9 +1491,9 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	if (forcestrafe)
 	{
 		if (turnright)
-			side += sidemove[speed];
+			side += sidemove[tspeed];
 		if (turnleft)
-			side -= sidemove[speed];
+			side -= sidemove[tspeed];
 
 		if (analogaxismove && lookjoystickvector.xaxis != 0)
 		{
@@ -1549,9 +1549,9 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	{
 		// Do digital axis movement
 		if (movejoystickvector.xaxis > 0)
-			side += sidemove[speed];
+			side += sidemove[tspeed];
 		else if (movejoystickvector.xaxis < 0)
-			side -= sidemove[speed];
+			side -= sidemove[tspeed];
 	}
 	else if (analogaxismove && movejoystickvector.xaxis != 0)
 	{
@@ -1576,9 +1576,9 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 	// some people strafe left & right with mouse buttons
 	// those people are weird
 	if (straferkey)
-		side += sidemove[speed];
+		side += sidemove[tspeed];
 	if (strafelkey)
-		side -= sidemove[speed];
+		side -= sidemove[tspeed];
 
 	if ((player->pflags & PF_STARTDASH) && forward < 0)  //cancel out input when trying to aim a spindash backwards
 	{
