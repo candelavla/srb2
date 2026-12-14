@@ -2556,10 +2556,8 @@ boolean P_PlayerHitFloor(player_t *player, boolean dorollstuff)
 			{
 				fixed_t runspd = FixedMul(player->runspeed, player->mo->scale);
 
-				// See comments in P_MovePlayer for explanation of changes.
-
 				if (player->powers[pw_super])
-					runspd = FixedMul(runspd, 5*FRACUNIT/3);
+					runspd = FixedMul(runspd, 27*FRACUNIT/20);
 
 				if (player->cmomx || player->cmomy)
 				{
@@ -6020,7 +6018,7 @@ angleisland:
 
 	if (player->mo->eflags & (MFE_UNDERWATER|MFE_GOOWATER))
 	{
-		normalspd = FixedMul(normalspd, 2*FRACUNIT/3);
+		normalspd = FixedMul(normalspd, 11*FRACUNIT/16);
 		acceleration -= 160;
 	}
 
@@ -6048,7 +6046,7 @@ setaccel2d:
 	topspeed = normalspd; //set normal top speed
 
 	if (player->fly1)
-		topspeed = FixedMul(topspeed, 11*FRACUNIT/16);
+		topspeed = FixedMul(topspeed, 4*FRACUNIT/5);
 
 	if (climb)
 	{
@@ -6200,7 +6198,7 @@ static void P_3dMovement(player_t *player)
 
 	if (player->mo->eflags & (MFE_UNDERWATER|MFE_GOOWATER))
 	{
-		normalspd = FixedMul(normalspd, 2*FRACUNIT/3);
+		normalspd = FixedMul(normalspd, 11*FRACUNIT/16);
 		acceleration -= 160;
 	}
 
@@ -6228,7 +6226,7 @@ setaccel3d:
 	topspeed = normalspd; //set normal top speed
 
 	if (player->fly1)
-		topspeed = FixedMul(topspeed, 11*FRACUNIT/16);
+		topspeed = FixedMul(topspeed, 4*FRACUNIT/5);
 
 	if (spin && onground) // Prevent gaining speed whilst rolling!
 		topspeed = oldMagnitude;
@@ -8203,10 +8201,8 @@ void P_MovePlayer(player_t *player)
 	cmd = &player->cmd;
 	runspd = FixedMul(player->runspeed, player->mo->scale);
 
-	// This was done in Sonic 3 & Knuckles, but has been missed in Sonic Mania and the Taxman/Stealth mobile remakes. Thanks to NeoHazard for his 2017 blogpost on the matter, because this oversight otherwise almost made it all the way to 2.2's release.
-	//https://s3unlocked.blogspot.com/2017/12/over-threshold.html
 	if (player->powers[pw_super])
-		runspd = FixedMul(runspd, 5*FRACUNIT/3);
+		runspd = FixedMul(runspd, 27*FRACUNIT/20);
 
 	// Control relinquishing stuff!
 	if ((player->powers[pw_carry] == CR_BRAKGOOP)
@@ -8699,14 +8695,14 @@ void P_MovePlayer(player_t *player)
 			}
 			if (player->fly1)
 			{
-				fixed_t flyspd = FixedMul(player->normalspeed, 11*FRACUNIT/16);
+				fixed_t flyspd = FixedMul(player->normalspeed, 4*FRACUNIT/5);
 				fixed_t flycap = 6<<FRACBITS;
 
 				P_SetMobjState(player->mo, player->mo->state->nextstate);
 
 				if (player->mo->eflags & MFE_UNDERWATER)
 				{
-					flyspd = FixedMul(flyspd, 2*FRACUNIT/3);
+					flyspd = FixedMul(flyspd, 11*FRACUNIT/16);
 					flycap = 4<<FRACBITS;
 				}
 
@@ -11516,7 +11512,7 @@ void P_DoTailsOverlay(player_t *player, mobj_t *tails)
 	// animation...
 	if (player->panim == PA_SPRING || player->panim == PA_FALL || P_IsPlayerInState(player, S_PLAY_RIDE))
 	{
-		if (FixedDiv(abs(player->mo->momz), player->mo->scale) < 18<<FRACBITS)
+		if (FixedDiv(abs(player->mo->momz), player->mo->scale) < 23<<FRACBITS)
 			ticnum = 2;
 		else
 			ticnum = 1;
@@ -11562,6 +11558,9 @@ void P_DoTailsOverlay(player_t *player, mobj_t *tails)
 	tails->y = player->mo->y + P_ReturnThrustY(tails, tails->angle, FixedMul(backwards, tails->scale));
 	tails->z = player->mo->z + zoffs;
 	P_SetThingPosition(tails);
+
+	if (player->powers[pw_super])
+		tails->frame |= FF_FULLBRIGHT;
 
 	if (player->mo->flags2 & MF2_SHADOW)
 		tails->flags2 |= MF2_SHADOW;
@@ -12299,7 +12298,7 @@ void P_PlayerThink(player_t *player)
 					normalspd = FixedMul(normalspd, 5*FRACUNIT/3);
 
 				if (player->mo->eflags & MFE_UNDERWATER)
-					normalspd = FixedMul(normalspd, 2*FRACUNIT/3);
+					normalspd = FixedMul(normalspd, 11*FRACUNIT/16);
 
 				if ((player->speed > normalspd)
 				&& !(player->pflags & (PF_SPINNING|PF_BOUNCING|PF_GLIDING|PF_SLIDING)) && !(player->fly1))

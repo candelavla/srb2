@@ -1201,7 +1201,7 @@ void P_ButteredSlope(mobj_t *mo)
 		if (mo->player->pflags & PF_STARTDASH)
 			return; //park on slope if charging spindash
 
-		if (mo->player->panim == PA_IDLE)
+		if (mo->player->panim == PA_IDLE || mo->player->panim == PA_EDGE)
 			return; //stand on slope if met conditions
 
 		if (mo->player->pflags & PF_SPINNING)
