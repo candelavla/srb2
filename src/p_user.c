@@ -1136,8 +1136,6 @@ void P_ResetPlayer(player_t *player)
 	player->skidtime = 0;
 	player->fly1 = 0;
 	player->jerboatime = 0;
-	if (player-players == consoleplayer && botingame)
-		CV_SetValue(&cv_analog[1], true);
 }
 
 // P_PlayerCanDamage
@@ -4551,8 +4549,6 @@ void P_DoJump(player_t *player, boolean soundandstate, boolean allowflip)
 			player->mo->momz = baseline;
 			player->powers[pw_carry] = CR_NONE;
 			P_SetTarget(&player->mo->tracer, NULL);
-			if (player-players == consoleplayer && botingame)
-				CV_SetValue(&cv_analog[1], true);
 		}
 		else if (player->powers[pw_carry] == CR_GENERIC)
 		{
@@ -12894,8 +12890,6 @@ void P_PlayerAfterThink(player_t *player)
 				else if (player->powers[pw_carry] == CR_NONE)
 					P_SetTarget(&player->mo->tracer, NULL);
 
-				if (player-players == consoleplayer && botingame)
-					CV_SetValue(&cv_analog[1], (player->powers[pw_carry] != CR_PLAYER));
 				break;
 			}
 			case CR_GENERIC: // being carried by some generic item

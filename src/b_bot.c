@@ -93,10 +93,6 @@ static void B_BuildTailsTiccmd(mobj_t *sonic, mobj_t *tails, ticcmd_t *cmd)
 	if (LUA_HookBotAI(sonic, tails, cmd))
 		return;
 
-	// Bot AI isn't programmed in analog.
-	// fox 5/14/2026 - just set pflags to avoid mudding settings.
-	bot->pflags = (bot->pflags & ~PF_ANALOGMODE)|PF_DIRECTIONCHAR;
-
 	// We can't follow Sonic if he's not around!
 	if (!sonic || sonic->health <= 0)
 	{

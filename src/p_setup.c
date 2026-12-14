@@ -7351,9 +7351,6 @@ static void P_InitLevelSettings(void)
 		// hit these too
 		players[i].pflags &= ~(PF_GAMETYPEOVER);
 	}
-
-	if (botingame)
-		CV_SetValue(&cv_analog[1], true);
 }
 
 // Respawns all the mapthings and mobjs in the map from the already loaded map data.
@@ -7700,7 +7697,7 @@ static void P_InitCamera(void)
 			if (cv_useranalog[0].value)
 				CV_SetValue(&cv_analog[0], true);
 
-			if ((splitscreen && cv_useranalog[1].value) || botingame)
+			if (cv_useranalog[1].value)
 				CV_SetValue(&cv_analog[1], true);
 		}
 	}

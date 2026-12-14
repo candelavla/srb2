@@ -4512,26 +4512,56 @@ const char *PlaystyleDesc[3] = {
 	"This can also lock-on to bosses!"
 };
 
-static UINT8 playstyle_activeplayer = 0, playstyle_currentchoice = 0;
+static UINT8 playstyle_activeplayer = 0, playstyle_currentchoice = 0, playstyle_picked = 0;
 
 static void M_DrawControlsDefMenu(void)
 {
-	UINT8 opt = 0;
-
 	M_DrawGenericMenu();
 
 	if (currentMenu == &OP_P1ControlsDef)
 	{
+		switch (G_ControlStyle(1))
+		{
+			case CS_SIMPLE:
+			case CS_LMAOGALOG:
+				playstyle_picked = 2;
+				break;
+			case CS_LEGACY:
+				playstyle_picked = 0;
+				break;
+			case CS_STANDARD:
+				playstyle_picked = 1;
+				break;
+			default:
+				break;
+		}
+		playstyle_currentchoice = playstyle_picked;
 		OP_CameraOptionsDef.menuitems = OP_CameraOptionsMenu;
 		OP_CameraOptionsDef.numitems = sizeof (OP_CameraOptionsMenu) / sizeof (menuitem_t);
+		V_DrawRightAlignedString(BASEVIDWIDTH - currentMenu->x, currentMenu->y + 80, V_YELLOWMAP, PlaystyleNames[playstyle_picked]);
 	}
 	else
 	{
+		switch (G_ControlStyle(2))
+		{
+			case CS_SIMPLE:
+			case CS_LMAOGALOG:
+				playstyle_picked = 2;
+				break;
+			case CS_LEGACY:
+				playstyle_picked = 0;
+				break;
+			case CS_STANDARD:
+				playstyle_picked = 1;
+				break;
+			default:
+				break;
+		}
+		playstyle_currentchoice = playstyle_picked;
 		OP_Camera2OptionsDef.menuitems = OP_Camera2OptionsMenu;
 		OP_Camera2OptionsDef.numitems = sizeof (OP_Camera2OptionsMenu) / sizeof (menuitem_t);
+		V_DrawRightAlignedString(BASEVIDWIDTH - currentMenu->x, currentMenu->y + 80, V_YELLOWMAP, PlaystyleNames[playstyle_picked]);
 	}
-
-	V_DrawRightAlignedString(BASEVIDWIDTH - currentMenu->x, currentMenu->y + 80, V_YELLOWMAP, PlaystyleNames[opt]);
 }
 
 #define scrollareaheight 72
@@ -13813,10 +13843,9 @@ static void M_DrawPlaystyleMenu(void)
 {
 	size_t i;
 
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < 3; i++)
 	{
-		if (i != 3)
-			V_DrawCenteredString((i+1)*BASEVIDWIDTH/4, 20, (i == playstyle_currentchoice) ? V_YELLOWMAP : 0, PlaystyleNames[i]);
+		V_DrawCenteredString((i+1)*BASEVIDWIDTH/4, 20, (i == playstyle_currentchoice) ? V_YELLOWMAP : 0, PlaystyleNames[i]);
 
 		if (i == playstyle_currentchoice)
 		{
@@ -13838,13 +13867,21 @@ static void M_HandlePlaystyleMenu(INT32 choice)
 
 	case KEY_ENTER:
 		S_StartSoundFromEverywhere(sfx_menu1);
-		CV_SetValue((playstyle_activeplayer ? &cv_directionchar[1] : &cv_directionchar[0]), playstyle_currentchoice ? 1 : 0);
-		CV_SetValue((playstyle_activeplayer ? &cv_useranalog[1] : &cv_useranalog[0]), playstyle_currentchoice/2);
 
 		if (playstyle_activeplayer)
+		{
+			CV_SetValue(&cv_directionchar[1], (playstyle_currentchoice) ? 1 : 0);
+			CV_SetValue(&cv_useranalog[1], (playstyle_currentchoice == 2) ? 1: 0);
+			playstyle_picked = playstyle_currentchoice;
 			CV_UpdateCam2Dist();
+		}
 		else
+		{
+			CV_SetValue(&cv_directionchar[0], (playstyle_currentchoice) ? 1 : 0);
+			CV_SetValue(&cv_useranalog[0], (playstyle_currentchoice == 2) ? 1: 0);
+			playstyle_picked = playstyle_currentchoice;
 			CV_UpdateCamDist();
+		}
 
 		M_SetupNextMenu(currentMenu->prevMenu);
 		break;

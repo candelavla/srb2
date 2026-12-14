@@ -232,8 +232,6 @@ static void ChaseCam_OnChange(void)
 
 static void ChaseCam2_OnChange(void)
 {
-	if (botingame)
-		return;
 	if (!cv_chasecam2.value || !cv_useranalog[1].value)
 		CV_SetValue(&cv_analog[1], 0);
 	else

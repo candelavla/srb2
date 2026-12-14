@@ -1854,7 +1854,6 @@ void G_BuildTiccmd(ticcmd_t *cmd, INT32 realtics, UINT8 ssplayer)
 		if (player->bot == BOT_2PAI && !player->powers[pw_tailsfly] && (cmd->forwardmove || cmd->sidemove || cmd->buttons))
 		{
 			player->bot = BOT_2PHUMAN; // A player-controlled bot. Returns to AI when it respawns.
-			CV_SetValue(&cv_analog[1], true);
 		}
 		else if (player->bot == BOT_2PHUMAN)
 		{
@@ -2073,9 +2072,6 @@ static void UserAnalog_OnChange(void)
 
 static void UserAnalog2_OnChange(void)
 {
-	if (botingame)
-		return;
-
 	if (cv_useranalog[1].value)
 		CV_SetValue(&cv_analog[1], 1);	
 	else
@@ -2084,8 +2080,6 @@ static void UserAnalog2_OnChange(void)
 
 static void Analog_OnChange(void)
 {
-	// cameras are not initialized at this point
-
 	if (cv_analog[0].value)
 	{
 		if (!cv_chasecam.value)
@@ -2095,18 +2089,13 @@ static void Analog_OnChange(void)
 		}
 		CV_SetValue(&cv_directionchar[0], 1);
 	}
-	
-	if (!cv_cam_dist.string)
-		return;
 
 	SendWeaponPref();
 }
 
 static void Analog2_OnChange(void)
 {
-	// cameras are not initialized at this point
-
-	if (cv_analog[0].value)
+	if (cv_analog[1].value)
 	{
 		if (!cv_chasecam2.value)
 		{
@@ -2116,7 +2105,7 @@ static void Analog2_OnChange(void)
 		CV_SetValue(&cv_directionchar[1], 1);
 	}
 	
-	if (!(splitscreen || botingame) || !cv_cam2_dist.string)
+	if (!splitscreen && !botingame)
 		return;
 
 	SendWeaponPref2();
@@ -2133,8 +2122,11 @@ static void DirectionChar_OnChange(void)
 static void DirectionChar2_OnChange(void)
 {
 	if (!cv_directionchar[1].value)
-		CV_SetValue(&cv_useranalog[1], 0);	
+		CV_SetValue(&cv_useranalog[1], 0);
 
+	if (!splitscreen && !botingame)
+		return;
+		
 	SendWeaponPref2();
 }
 
