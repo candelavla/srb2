@@ -4902,7 +4902,6 @@ static void P_DoSpinAbility(player_t *player, ticcmd_t *cmd)
 						player->drawangle = player->mo->angle;
 #undef zpos
 
-						P_Thrust(player->mo, R_PointToAngle2(0, 0, player->rmomx, player->rmomy), -(player->speed>>2));
 						player->pflags |= PF_SPINDOWN;
 						P_SetWeaponDelay(player, TICRATE/2);
 						if (player->pflags & PF_JUMPED) //ensure nojumpdamage is applied if needed
