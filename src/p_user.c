@@ -12517,7 +12517,7 @@ void P_PlayerThink(player_t *player)
 	{
 		tic_t prevdashmode = dashmode;
 		boolean above = (player->speed >= FixedMul(skins[player->skin]->normalspeed>>1, player->mo->scale)) || (player->pflags & PF_STARTDASH);
-		boolean notfloating = (onground && !(player->pflags & (PF_JUMPED|PF_SPINNING)));
+		boolean notfloating = (onground && !(player->charability2 == CA2_QUICKROLL && (player->pflags & PF_SPINNING)) && !(player->pflags & PF_JUMPED));
 
 		if (above && notfloating)
 		{
