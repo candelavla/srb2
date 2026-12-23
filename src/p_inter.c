@@ -685,29 +685,23 @@ void P_TouchSpecialThing(mobj_t *special, mobj_t *toucher, boolean heightcheck)
 
 			tokenlist += special->health;
 
-			if (ALL7EMERALDS(emeralds)) // Got all 7
+			if (ALL7EMERALDS(emeralds)) // Already got all those chaos emeralds?
 			{
-				if (continuesInSession)
+				UINT8 award = (ultimatemode) ? 50 : 25;
+
+				// Send rings to every valid player
+				for (i = 0; i < MAXPLAYERS; i++)
 				{
-					player->continues += 1;
-					player->gotcontinue = true;
-					if (P_IsLocalPlayer(player))
-						S_StartSoundFromEverywhere(sfx_s3kac);
-					else
-						S_StartSoundFromMobj(toucher, sfx_chchng);
-				}
-				else
-				{
-					P_GiveCoopLives(player, 1, true); // if continues are disabled, a life is a reasonable substitute
-					S_StartSoundFromMobj(toucher, sfx_chchng);
+					if (!players[i].ingame || players[i].bot || players[i].spectator)
+						continue;
+					P_GivePlayerRings(&players[i], award);
 				}
 			}
 			else
 			{
 				token++;
-				S_StartSoundFromMobj(toucher, sfx_token);
 			}
-
+			S_StartSoundFromEverywhere(sfx_token);
 			break;
 
 		// Emerald Hunt
@@ -1521,8 +1515,13 @@ void P_TouchSpecialThing(mobj_t *special, mobj_t *toucher, boolean heightcheck)
 			{
 				F_StartTextPrompt(199, 0, toucher, 0, true, false);
 				special->health = 0;
-				if (player->continues < 99)
+				if (continuesInSession && !ultimatemode)
+				{
 					player->continues++;
+					player->gotcontinue = true;
+					if (P_IsLocalPlayer(player))
+						S_StartSoundFromEverywhere(sfx_s3kac);
+				}
 			}
 			return;
 		}
@@ -3539,7 +3538,7 @@ static void P_ShieldDamage(player_t *player, mobj_t *inflictor, mobj_t *source, 
 	if ((player->powers[pw_shield] & SH_FORCE) && (player->powers[pw_shield] & SH_FORCEHP))
 	{
 		forcedeflect = true;
-		player->powers[pw_flashing] = flashingtics-1;
+		player->powers[pw_flashing] = (ultimatemode) ? flashingtics>>2 : flashingtics-1;
 	}
 	else
 		P_DoPlayerPain(player, source, inflictor);
@@ -3652,7 +3651,7 @@ void P_SpecialStageDamage(player_t *player, mobj_t *inflictor, mobj_t *source)
 	if (inflictor && inflictor->type == MT_LHRT)
 		return;
 
-	if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI))  //If One-Hit Shield
+	if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI && !ultimatemode))  //If One-Hit Shield
 	{
 		P_RemoveShield(player);
 		S_StartSoundFromMobj(player->mo, sfx_shldls); // Ba-Dum! Shield loss.

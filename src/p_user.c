@@ -4426,7 +4426,7 @@ static void P_DoSuperStuff(player_t *player)
 			return;
 		}
 
-		player->mo->color = (ultimatemode) ? (SKINCOLOR_SUPERSILVER1 + 5*(((signed)leveltime >> 1) % 7)) // A wholesome easter egg.
+		player->mo->color = (player->pflags & PF_GODMODE) ? (SKINCOLOR_SUPERSILVER1 + 5*(((signed)leveltime >> 1) % 7)) // A wholesome easter egg.
 		: skins[player->skin]->supercolor + abs( ( (player->powers[pw_super] >> 1) % 9) - 4); // This is where super flashing is handled.
 
 		G_GhostAddColor(GHC_SUPER);
@@ -9156,11 +9156,20 @@ static void P_DoRopeHang(player_t *player)
 //
 void P_NukeEnemies(mobj_t *inflictor, mobj_t *source, fixed_t radius)
 {
-	const fixed_t ns = FixedMul(60 << FRACBITS, inflictor->scale);
+	if (!inflictor || !source)
+		return;
+
+#define nukeplayer source->player
+
+	const fixed_t ns = FixedMul(60<<FRACBITS, inflictor->scale);
 	mobj_t *mo;
 	angle_t fa;
 	thinker_t *think;
 	INT32 i;
+	UINT8 oldscoreadd = 0;
+
+	if (nukeplayer)
+		oldscoreadd = nukeplayer->scoreadd;
 
 	for (i = 0; i < 16; i++)
 	{
@@ -9188,15 +9197,17 @@ void P_NukeEnemies(mobj_t *inflictor, mobj_t *source, fixed_t radius)
 		if (mo->flags & MF_MONITOR)
 			continue;
 
-
 		if (!G_RingSlingerGametype() && mo->player)
 			continue; // Don't hurt players in Co-Op!
 
 		if (P_AreMobjsFar3D(inflictor, mo, radius))
 			continue;
 
-		if (source->player)
-			P_AddPlayerScore(source->player, 1); // +1 score for all qualifying mobjs
+		if (nukeplayer)
+		{
+			P_AddPlayerScore(nukeplayer, 1); // +1 score for all qualifying mobjs
+			nukeplayer->scoreadd = 3; // +1000 for each enemy killed
+		}
 
 		if (isring)
 		{
@@ -9225,6 +9236,9 @@ void P_NukeEnemies(mobj_t *inflictor, mobj_t *source, fixed_t radius)
 		}
 		P_KillMobj(mo, inflictor, source, DMG_NUKE);
 	}
+	if (oldscoreadd)
+		nukeplayer->scoreadd = oldscoreadd;
+#undef nukeplayer
 }
 
 //

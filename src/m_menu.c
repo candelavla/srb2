@@ -9063,7 +9063,7 @@ static void M_HandleLoadSave(INT32 choice)
 			{
 				loadgamescroll = 0;
 				S_StartSoundFromEverywhere(sfx_skid);
-				M_StartMessage("Are you sure you want to play\n\x85ultimate mode\x80? It isn't remotely fair,\nand you don't even get an emblem for it.\n\n(Press 'Y Key' or 'Confirm Button' to begin)\n",M_SaveGameUltimateResponse,MM_YESNO);
+				M_StartMessage("Do you really want to play in \n\x85ULTIMATE MODE\x80?\n\nThe dangers are great and mistakes will be very punishing, but you'll earn a lot more points from badniks and bonuses.\nThere are no continues, and increasing your score is the ONLY way to get lives!\n\n(Press 'Y Key' or 'Confirm Button' to begin)\n",M_SaveGameUltimateResponse,MM_YESNO);
 			}
 			else if (saveSlotSelected != NOSAVESLOT && savegameinfo[saveSlotSelected-1].lives == -42 && usedCheats)
 			{
