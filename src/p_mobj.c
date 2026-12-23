@@ -280,7 +280,7 @@ static boolean P_SetPlayerMobjState(mobj_t *mobj, statenum_t state)
 	}
 
 	// Catch SF_NOSUPERSPIN jumps for Supers
-	if (player->powers[pw_super] && (player->charflags & SF_NOSUPERSPIN))
+	if ((player->charflags & SF_NOSUPERSPIN) && player->powers[pw_super])
 	{
 		if (state == S_PLAY_JUMP)
 		{
@@ -292,12 +292,11 @@ static boolean P_SetPlayerMobjState(mobj_t *mobj, statenum_t state)
 			return true;
 	}
 	// You were in pain state after taking a hit, and you're moving out of pain state now?
-	else if (P_IsPlayerInState(player, S_PLAY_PAIN)
-	&& player->powers[pw_flashing] == flashingtics
+	if (P_IsPlayerInState(player, S_PLAY_PAIN)
+	&& player->powers[pw_flashing]
 	&& P_GetCanonicalPlayerState(player, state) != S_PLAY_PAIN)
 	{
-		// Start flashing, since you've landed.
-		player->powers[pw_flashing] = flashingtics-1;
+		// Check for pity
 		P_DoPityCheck(player);
 	}
 
@@ -11724,7 +11723,7 @@ void P_SpawnPlayer(INT32 playernum)
 	}
 
 	if ((netgame || multiplayer) && ((gametyperules & GTR_SPAWNINVUL) || leveltime) && !p->spectator && !(maptol & TOL_NIGHTS))
-		p->powers[pw_flashing] = flashingtics-1; // Babysitting deterrent
+		p->powers[pw_flashing] = flashingtics; // Babysitting deterrent
 
     // MT_PLAYER cannot be removed, so this shouldn't be able to return NULL.
 	mobj = P_SpawnMobj(0, 0, 0, MT_PLAYER, p);

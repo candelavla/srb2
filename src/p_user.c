@@ -1416,7 +1416,7 @@ void P_DoSuperDetransformation(player_t *player)
 	}
 
 	if (!G_CoopGametype())
-		player->powers[pw_flashing] = flashingtics-1;
+		player->powers[pw_flashing] = flashingtics;
 
 	if (player->mo->sprite2 & SPR2F_SUPER)
 		P_SetMobjState(player->mo, player->mo->state-states);
@@ -11380,9 +11380,6 @@ static void P_MinecartThink(player_t *player)
 		return;
 	player->mo->momx = player->mo->momy = player->mo->momz = 0;
 	P_TryMove(player->mo, player->mo->x + minecart->momx, player->mo->y + minecart->momy, true);
-
-	if (player->powers[pw_flashing] == flashingtics)
-		player->powers[pw_flashing]--;
 }
 
 // Handle Tails' fluff
@@ -12386,9 +12383,9 @@ void P_PlayerThink(player_t *player)
 		player->pflags &= ~PF_SHIELDDOWN;
 
 	// IF PLAYER NOT HERE THEN FLASH END IF
-	if (player->quittime && player->powers[pw_flashing] < flashingtics - 1
+	if (player->quittime && (player->powers[pw_flashing] < flashingtics)
 	&& !(G_TagGametype() && !(player->pflags & PF_TAGIT)) && !player->gotflag)
-		player->powers[pw_flashing] = flashingtics - 1;
+		player->powers[pw_flashing] = flashingtics;
 
 	// Counters, time dependent power ups.
 	// Time Bonus & Ring Bonus count settings
@@ -12406,7 +12403,7 @@ void P_PlayerThink(player_t *player)
 	if (player->powers[pw_invulnerability] && player->powers[pw_invulnerability] < UINT16_MAX)
 		player->powers[pw_invulnerability]--;
 
-	if (player->powers[pw_flashing] && player->powers[pw_flashing] < UINT16_MAX && ((player->powers[pw_carry] == CR_NIGHTSMODE) || player->powers[pw_flashing] < flashingtics))
+	if (player->powers[pw_flashing] && (player->panim != PA_PAIN) && player->powers[pw_flashing] < UINT16_MAX)
 		player->powers[pw_flashing]--;
 
 	if (player->powers[pw_pushing] && player->powers[pw_pushing] < UINT16_MAX)
@@ -12528,7 +12525,7 @@ void P_PlayerThink(player_t *player)
 		player->losstime--;
 
 	// Flash player after being hit.
-	if (player->powers[pw_flashing] > 0 && player->powers[pw_flashing] < flashingtics && (leveltime & 1) && player->playerstate == PST_LIVE)
+	if (player->powers[pw_flashing] && player->panim != PA_PAIN && (leveltime & 1) && player->playerstate == PST_LIVE)
 		player->mo->flags2 |= MF2_DONTDRAW;
 	else
 		player->mo->flags2 &= ~MF2_DONTDRAW;

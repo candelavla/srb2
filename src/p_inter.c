@@ -3740,20 +3740,11 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 		if (!(target->flags & MF_SHOOTABLE))
 			return false; // shouldn't happen...
 
-		if (target->type == MT_BLACKEGGMAN)
-			return false;
-
 		// Make sure that boxes cannot be popped by enemies, red rings, etc.
 		if (target->flags & MF_MONITOR && ((!source || !source->player || (source->player->bot && source->player->bot != BOT_MPAI))
 		|| (inflictor && (inflictor->type == MT_REDRING || (inflictor->type >= MT_THROWNBOUNCE && inflictor->type <= MT_THROWNGRENADE)))))
 			return false;
-	}
 
-	if (target->flags2 & MF2_SKULLFLY)
-		target->momx = target->momy = target->momz = 0;
-
-	if (!force)
-	{
 		// Special case for team ring boxes
 		if (target->type == MT_RING_REDBOX && !(source->player->ctfteam == 1))
 			return false;
@@ -3764,11 +3755,21 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 
 	if (target->flags & (MF_ENEMY|MF_BOSS))
 	{
-		if (!force && target->flags2 & MF2_FRET) // Currently flashing from being hit
-			return false;
 
 		if (LUA_HookMobjDamage(target, inflictor, source, damage, damagetype) || P_MobjWasRemoved(target))
 			return true;
+
+		if (!force)
+		{
+			if (target->flags2 & MF2_FRET) // Currently flashing from being hit
+				return false;
+
+			if (target->type == MT_BLACKEGGMAN && (!source || !source->player || !source->player->powers[pw_super])) // Need super to directly damage OldBrak
+				return false;
+		}
+
+		if (target->flags2 & MF2_SKULLFLY)
+			target->momx = target->momy = target->momz = 0;
 
 		if (target->health > 1)
 			target->flags2 |= MF2_FRET;
@@ -3872,7 +3873,12 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 			}
 			return false;
 		}
-		else if (player->powers[pw_invulnerability] || player->powers[pw_flashing] || player->powers[pw_super] || (player->powers[pw_strong] & STR_GUARD)) // ignore bouncing & such in invulnerability
+		else if ((player->pflags & PF_BOUNCING) && !inflictor && P_IsObjectOnGround(player->mo))
+		{
+			return false;
+		}
+		else if (player->powers[pw_invulnerability] || (player->powers[pw_flashing] && !(ultimatemode && damagetype > 0 && (!inflictor || damagetype == DMG_SPIKE) && player->panim != PA_PAIN))
+		|| player->powers[pw_super] || (player->powers[pw_strong] & STR_GUARD)) // ignore bouncing & such in invulnerability
 		{
 			if (force
 			|| (inflictor && inflictor->flags & MF_MISSILE && inflictor->flags2 & MF2_SUPERFIRE)) // Super Sonic is stunned!
@@ -3883,11 +3889,11 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 			}
 			return false;
 		}
-		else if ((player->pflags & PF_BOUNCING) && !inflictor && P_IsObjectOnGround(player->mo))
-			return false;
 		else if (LUA_HookMobjDamage(target, inflictor, source, damage, damagetype))
+		{
 			return true;
-		else if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI))  //If One-Hit Shield
+		}
+		else if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI && !ultimatemode))  //If One-Hit Shield
 		{
 			P_ShieldDamage(player, inflictor, source, damage, damagetype);
 			damage = 0;
@@ -3986,7 +3992,7 @@ void P_PlayerRingBurst(player_t *player, INT32 num_rings)
 	boolean nightsreplace = ((maptol & TOL_NIGHTS) && !G_IsSpecialStage(gamemap));
 
 	// Better safe than sorry.
-	if (!player || ultimatemode)
+	if (!player)
 		return;
 
 	// If no health, don't spawn ring!
@@ -4021,6 +4027,12 @@ void P_PlayerRingBurst(player_t *player, INT32 num_rings)
 
 		mo->fuse = 8*TICRATE;
 		P_SetTarget(&mo->target, player->mo);
+
+		if (ultimatemode)
+		{
+			mo->alpha >>= 1;
+			mo->flags |= MF_NOBLOCKMAP|MF_NOCLIPTHING;
+		}
 
 		// Angle offset by player angle, then slightly offset by amount of rings
 		fa = ((i*FINEANGLES/16) + va - ((num_rings-1)*FINEANGLES/32)) & FINEMASK;

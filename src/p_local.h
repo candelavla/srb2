@@ -474,13 +474,12 @@ extern blocknode_t **blocklinks; // for thing chains
 //
 /* Damage/death types, for P_DamageMobj and related */
 //// Damage types
-//#define DMG_NORMAL 0 (unneeded?)
+//#define DMG_NORMAL    0
 #define DMG_WATER     1
 #define DMG_FIRE      2
 #define DMG_ELECTRIC  3
 #define DMG_SPIKE     4
 #define DMG_NUKE      5 // bomb shield
-//#define DMG_SPECIALSTAGE 6
 //// Death types - cannot be combined with damage types
 #define DMG_INSTAKILL  0x80
 #define DMG_DROWNED    0x80+1

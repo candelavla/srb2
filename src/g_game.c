@@ -210,7 +210,7 @@ boolean CheckForReverseGravity;
 // Powerup durations
 UINT16 invulntics = 20*TICRATE;
 UINT16 sneakertics = 20*TICRATE;
-UINT16 flashingtics = 3*TICRATE;
+UINT16 flashingtics = 3*TICRATE-23;
 UINT16 tailsflytics = 8*TICRATE;
 UINT16 underwatertics = 30*TICRATE;
 UINT16 spacetimetics = 11*TICRATE + (TICRATE/2);
