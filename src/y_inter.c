@@ -634,7 +634,7 @@ void Y_IntermissionDrawer(void)
 			V_DrawTallNum(BASEVIDWIDTH + xoffset4 - 68, 125+yoffset, 0, data.spec.score);
 
 			// Draw continues!
-			if (continuesInSession /* && (data.spec.continues & 0x80) */) // Always draw when continues are a thing
+			if (continuesInSession && !ultimatemode) // Always draw when continues are a thing
 			{
 				UINT8 continues = data.spec.continues & 0x7F;
 
@@ -1106,7 +1106,7 @@ void Y_Ticker(void)
 		else if (!(intertic & 1))
 			S_StartSoundFromEverywhere(sfx_ptally); // tally sound effect
 
-		if (data.coop.gotlife > 0 && (skip == true || data.coop.score % 50000 < oldscore % 50000)) // just passed a 50000 point mark
+		if (data.coop.gotlife > 0 && (skip == true || data.coop.score % 100000 < oldscore % 100000)) // just passed a 100000 point mark
 		{
 			// lives are already added since tally is fake, but play the music
 			P_PlayLivesJingle(NULL);
@@ -1866,19 +1866,24 @@ static void Y_SetTimeBonus(player_t *player, y_bonus_t *bstruct)
 		// calculate time bonus
 		secs = player->realtime / TICRATE;
 		if      (secs <  30) /*   :30 */ bonus = 50000;
-		else if (secs <  60) /*  1:00 */ bonus = 10000;
-		else if (secs <  90) /*  1:30 */ bonus = 5000;
-		else if (secs < 120) /*  2:00 */ bonus = 4000;
-		else if (secs < 180) /*  3:00 */ bonus = 3000;
-		else if (secs < 240) /*  4:00 */ bonus = 2000;
-		else if (secs < 300) /*  5:00 */ bonus = 1000;
-		else if (secs < 360) /*  6:00 */ bonus = 500;
-		else if (secs < 420) /*  7:00 */ bonus = 400;
-		else if (secs < 480) /*  8:00 */ bonus = 300;
-		else if (secs < 540) /*  9:00 */ bonus = 200;
-		else if (secs < 600) /* 10:00 */ bonus = 100;
+		else if (secs <  60) /*  1:00 */ bonus = 30000;
+		else if (secs <  90) /*  1:30 */ bonus = 10000;
+		else if (secs < 120) /*  2:00 */ bonus = 5000;
+		else if (secs < 180) /*  3:00 */ bonus = 4000;
+		else if (secs < 240) /*  4:00 */ bonus = 3000;
+		else if (secs < 300) /*  5:00 */ bonus = 2000;
+		else if (secs < 360) /*  6:00 */ bonus = 1000;
+		else if (secs < 420) /*  7:00 */ bonus = 500;
+		else if (secs < 480) /*  8:00 */ bonus = 400;
+		else if (secs < 540) /*  9:00 */ bonus = 300;
+		else if (secs < 600) /* 10:00 */ bonus = 200;
+		else if (secs == 777) /* 12:57 */ bonus = 7777;
+		else if (secs < 900) /* 15:00 */ bonus = 100;
 		else  /* TIME TAKEN: TOO LONG */ bonus = 0;
 	}
+
+	if (ultimatemode)
+		bonus *= 2;
 
 	bstruct->points = bonus;
 }
@@ -1891,6 +1896,8 @@ static void Y_SetRingBonus(player_t *player, y_bonus_t *bstruct)
 	strncpy(bstruct->patch, "YB_RING", sizeof(bstruct->patch));
 	bstruct->display = true;
 	bstruct->points = max(0, (player->rings) * 100);
+	if (ultimatemode)
+		bstruct->points *= 3;
 }
 
 //
@@ -1939,13 +1946,17 @@ static void Y_SetGuardBonus(player_t *player, y_bonus_t *bstruct)
 	}
 	else
 	{
-		if      (player->timeshit == 0) bonus = 10000;
-		else if (player->timeshit == 1) bonus = 5000;
-		else if (player->timeshit == 2) bonus = 1000;
-		else if (player->timeshit == 3) bonus = 500;
-		else if (player->timeshit == 4) bonus = 100;
-		else                            bonus = 0;
+		if      (player->timeshit < 1) bonus = 10000;
+		else if (player->timeshit < 2) bonus = 5000;
+		else if (player->timeshit < 3) bonus = 2500;
+		else if (player->timeshit < 4) bonus = 1000;
+		else if (player->timeshit < 5) bonus = 500;
+		else if (player->timeshit < 6) bonus = 250;
+		else                           bonus = 0;
 	}
+
+	if (ultimatemode)
+		bonus *= 3;
 
 	bstruct->points = bonus;
 }
@@ -1974,7 +1985,7 @@ static void Y_SetPerfectBonus(player_t *player, y_bonus_t *bstruct)
 		else
 		{
 			bstruct->display = true;
-			bstruct->points = 50000;
+			bstruct->points = (ultimatemode) ? 350000 : 100000;
 		}
 	}
 	if (intertype != int_coop)
@@ -2085,7 +2096,7 @@ static void Y_AwardCoopBonuses(void)
 		}
 
 		ptlives = min(
-			(INT32)((!ultimatemode && !modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/50000) - (oldscore/50000)), (INT32)0) : 0),
+			(INT32)((!modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/100000) - (oldscore/50000)), (INT32)0) : 0),
 			(INT32)(mapheaderinfo[prevmap]->maxbonuslives < 0 ? INT32_MAX : mapheaderinfo[prevmap]->maxbonuslives));
 		if (ptlives)
 			P_GivePlayerLives(&players[i], ptlives);
@@ -2145,7 +2156,7 @@ static void Y_AwardSpecialStageBonus(void)
 
 		// grant extra lives right away since tally is faked
 		ptlives = min(
-			(INT32)((!ultimatemode && !modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/50000) - (oldscore/50000)), (INT32)0) : 0),
+			(INT32)((!modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/100000) - (oldscore/100000)), (INT32)0) : 0),
 			(INT32)(mapheaderinfo[prevmap]->maxbonuslives < 0 ? INT32_MAX : mapheaderinfo[prevmap]->maxbonuslives));
 		P_GivePlayerLives(&players[i], ptlives);
 

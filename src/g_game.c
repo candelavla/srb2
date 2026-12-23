@@ -2961,7 +2961,7 @@ void G_PlayerReborn(INT32 player, boolean betweenmaps)
 
 	if (betweenmaps || !G_IsSpecialStage(gamemap))
 	{
-		rings = (ultimatemode ? 0 : mapheaderinfo[gamemap-1]->startrings);
+		rings = (mapheaderinfo[gamemap-1]->startrings);
 		spheres = 0;
 	}
 	else

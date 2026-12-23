@@ -4394,9 +4394,10 @@ void A_ExtraLife(void *data)
 		actor->sprite = SPR_TV1P;
 	}
 
-	if (ultimatemode) //I don't THINK so!
+	if (ultimatemode) // adds 1/4 of a life worth of score
 	{
-		S_StartSoundFromMobj(player->mo, sfx_lose);
+		P_AddPlayerScore(player, 25000);
+		S_StartSoundFromMobj(player->mo, sfx_chchng);
 		return;
 	}
 

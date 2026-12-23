@@ -1083,7 +1083,7 @@ void P_DoPlayerPain(player_t *player, mobj_t *source, mobj_t *inflictor)
 			player->score = 0;
 	}
 
-	player->powers[pw_flashing] = flashingtics;
+	player->powers[pw_flashing] = (ultimatemode) ? flashingtics>>2 : flashingtics;
 
 	if (player->timeshit != UINT8_MAX)
 		++player->timeshit;
@@ -1514,10 +1514,10 @@ void P_AddPlayerScore(player_t *player, UINT32 amount)
 	if (player->recordscore > MAXSCORE)
 		player->recordscore = MAXSCORE;
 
-	// check for extra lives every 50000 pts
-	if (!ultimatemode && !modeattacking && player->score > oldscore && player->score % 50000 < amount && (gametyperules & GTR_LIVES))
+	// check for extra lives every 100000 pts
+	if (!modeattacking && player->score > oldscore && player->score % 100000 < amount && (gametyperules & GTR_LIVES))
 	{
-		P_GivePlayerLives(player, (player->score/50000) - (oldscore/50000));
+		P_GivePlayerLives(player, (player->score/100000) - (oldscore/100000));
 		P_PlayLivesJingle(player);
 	}
 
@@ -4426,8 +4426,7 @@ static void P_DoSuperStuff(player_t *player)
 			return;
 		}
 
-		player->mo->color = (player->pflags & PF_GODMODE && cv_debug == 0)
-		? (SKINCOLOR_SUPERSILVER1 + 5*(((signed)leveltime >> 1) % 7)) // A wholesome easter egg.
+		player->mo->color = (ultimatemode) ? (SKINCOLOR_SUPERSILVER1 + 5*(((signed)leveltime >> 1) % 7)) // A wholesome easter egg.
 		: skins[player->skin]->supercolor + abs( ( (player->powers[pw_super] >> 1) % 9) - 4); // This is where super flashing is handled.
 
 		G_GhostAddColor(GHC_SUPER);
@@ -4435,12 +4434,17 @@ static void P_DoSuperStuff(player_t *player)
 		if (P_IsPlayerInState(player, S_PLAY_SUPER_TRANS6)) // stop here for now
 			return;
 
+		UINT8 chaosdrain = TICRATE;
+		
+		if (ultimatemode)
+			chaosdrain >>= 1;
+
 		// Deplete one ring every second while super
-		if ((leveltime % TICRATE == 0) && !(player->exiting) && !(player->powers[pw_invulnerability]))
+		if ((leveltime % chaosdrain == 0) && !(player->exiting) && !(player->powers[pw_invulnerability]))
 			player->rings--;
 
 		if ((cmd->forwardmove != 0 || cmd->sidemove != 0 || player->powers[pw_carry])
-		&& !(leveltime % TICRATE) && (player->mo->momx || player->mo->momy))
+		&& !(leveltime % chaosdrain) && (player->mo->momx || player->mo->momy))
 			P_SpawnMobjFromMobj(player->mo, 0, 0, 0, MT_SUPERSPARK);
 
 		// Ran out of rings while super!
@@ -7346,7 +7350,11 @@ static void P_NiGHTSMovement(player_t *player)
 			&& (players[i].capsule && players[i].capsule->reactiontime))
 				capsule = true;
 		if (!capsule && !P_IsPlayerInNightsTransformationState(player) && !player->exiting)
+		{
 			player->nightstime--;
+			if (ultimatemode && player->nightstime)
+				player->nightstime--;
+		}
 	}
 	else if (!(gametyperules & GTR_RACE)
 	&& !P_IsPlayerInNightsTransformationState(player)

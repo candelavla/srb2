@@ -675,7 +675,7 @@ void P_TouchSpecialThing(mobj_t *special, mobj_t *toucher, boolean heightcheck)
 			if (player->bot && player->bot != BOT_MPAI)
 				return;
 
-			P_AddPlayerScore(player, 1000);
+			P_AddPlayerScore(player, 3000);
 
 			if (!(gametyperules & GTR_SPECIALSTAGES) || modeattacking) // score only?
 			{
@@ -1521,7 +1521,7 @@ void P_TouchSpecialThing(mobj_t *special, mobj_t *toucher, boolean heightcheck)
 			{
 				F_StartTextPrompt(199, 0, toucher, 0, true, false);
 				special->health = 0;
-				if (ultimatemode && player->continues < 99)
+				if (player->continues < 99)
 					player->continues++;
 			}
 			return;
@@ -2591,7 +2591,7 @@ void P_KillMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, UINT8 damaget
 			else
 			{
 				if (target->flags & MF_BOSS)
-					score = 1000;
+					score = (ultimatemode) ? 3000 : 1000;
 				else if ((target->flags & MF_ENEMY) && !(target->flags & MF_MISSILE) && target->info->spawnhealth)
 				{
 					UINT8 locscoreadd = source->player->scoreadd + target->info->spawnhealth;
@@ -2600,33 +2600,29 @@ void P_KillMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, UINT8 damaget
 
 					scoremobj = P_SpawnMobj(target->x, target->y, target->z + (target->height / 2), MT_SCORE);
 
-					// More Sonic-like point system
-					if (!mariomode) switch (locscoreadd)
+					// Score chains! Earn much more in Ultimate
+					if (ultimatemode) switch (locscoreadd)
 					{
-						case 1:  score = 100;   break;
-						case 2:  score = 200;   scorestate += 1; break;
-						case 3:  score = 500;   scorestate += 2; break;
-						case 4: case 5: case 6: case 7: case 8: case 9:
-						case 10: case 11: case 12: case 13: case 14:
-						         score = 1000;  scorestate += 3; break;
+						case 1: score = 400; scorestate += 5; break;
+						case 2: score = 800;  scorestate += 6; break;
+						case 3: score = 2000; scorestate += 7; break;
+						case 4: score = 4000; scorestate += 8; break;
+						case 5: score = 8000; scorestate += 9; break;
 						default: score = 10000; scorestate += 4; break;
 					}
-					// Mario Mode has Mario-like chain point values
 					else switch (locscoreadd)
 					{
 						case 1: score = 100;  break;
 						case 2: score = 200;  scorestate += 1; break;
-						case 3: score = 400;  scorestate += 5; break;
-						case 4: score = 800;  scorestate += 6; break;
-						case 5: score = 1000; scorestate += 3; break;
-						case 6: score = 2000; scorestate += 7; break;
-						case 7: score = 4000; scorestate += 8; break;
-						case 8: score = 8000; scorestate += 9; break;
-						default: // 1up for a chain this long
-							if (modeattacking) // but 1ups don't exist in record attack!
-							{ // So we just go back to 10k points.
-								score = 10000; scorestate += 4; break;
+						case 3: score = 500;  scorestate += 2; break;;
+						case 4: score = 1000; scorestate += 3; break;
+						case 5: score = 2000; scorestate += 7; break;
+						default:
+							if (!mariomode || modeattacking)
+							{
+								score = 4000; scorestate += 8; break;
 							}
+							// 1-up in Mario Mode, assuming lives exist
 							P_GivePlayerLives(source->player, 1);
 							P_PlayLivesJingle(source->player);
 							scorestate += 10;
@@ -3892,7 +3888,7 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 			return false;
 		else if (LUA_HookMobjDamage(target, inflictor, source, damage, damagetype))
 			return true;
-		else if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI && !ultimatemode))  //If One-Hit Shield
+		else if (player->powers[pw_shield] || (player->bot && player->bot != BOT_MPAI))  //If One-Hit Shield
 		{
 			P_ShieldDamage(player, inflictor, source, damage, damagetype);
 			damage = 0;
@@ -3991,7 +3987,7 @@ void P_PlayerRingBurst(player_t *player, INT32 num_rings)
 	boolean nightsreplace = ((maptol & TOL_NIGHTS) && !G_IsSpecialStage(gamemap));
 
 	// Better safe than sorry.
-	if (!player)
+	if (!player || ultimatemode)
 		return;
 
 	// If no health, don't spawn ring!

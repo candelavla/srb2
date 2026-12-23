@@ -12214,25 +12214,10 @@ static boolean P_AllowMobjSpawn(mapthing_t* mthing, mobjtype_t i)
 		}
 	}
 
-	if (modeattacking) // Record Attack special stuff
+	if (i == MT_STARPOST && (modeattacking || ultimatemode)) // Record Attack special stuff
 	{
 		// Don't spawn starposts that wouldn't be usable
-		if (i == MT_STARPOST)
-			return false;
-	}
-
-	if (ultimatemode)
-	{
-		if (i == MT_RING || i == MT_REDTEAMRING || i == MT_BLUETEAMRING
-			|| i == MT_COIN || i == MT_NIGHTSSTAR || i == MT_NIGHTSCHIP
-			|| i == MT_PITY_BOX || i == MT_ELEMENTAL_BOX || i == MT_ATTRACT_BOX
-			|| i == MT_FORCE_BOX || i == MT_ARMAGEDDON_BOX || i == MT_WHIRLWIND_BOX
-			|| i == MT_FLAMEAURA_BOX || i == MT_BUBBLEWRAP_BOX || i == MT_THUNDERCOIN_BOX
-			|| i == MT_RING_BOX || i == MT_STARPOST)
-			return false; // No rings or shields in Ultimate mode
-
-		// Don't include the gold repeating boxes here please.
-		// They're likely facets of the level's design and therefore required to progress.
+		return false;
 	}
 
 	return true;
