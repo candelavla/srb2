@@ -2096,7 +2096,7 @@ static void Y_AwardCoopBonuses(void)
 		}
 
 		ptlives = min(
-			(INT32)((!modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/100000) - (oldscore/50000)), (INT32)0) : 0),
+			(INT32)((!modeattacking && players[i].lives != INFLIVES) ? max((INT32)((players[i].score/100000) - (oldscore/100000)), (INT32)0) : 0),
 			(INT32)(mapheaderinfo[prevmap]->maxbonuslives < 0 ? INT32_MAX : mapheaderinfo[prevmap]->maxbonuslives));
 		if (ptlives)
 			P_GivePlayerLives(&players[i], ptlives);
