@@ -4882,32 +4882,27 @@ static void P_DoSpinAbility(player_t *player, ticcmd_t *cmd)
 						mobj_t *bullet;
 
 						P_SetMobjState(player->mo, S_PLAY_FIRE);
-						player->skidtime = 0;
-						S_StopSoundByID(player->mo, sfx_skid);
 
 #define zpos(posmo) (posmo->z + (posmo->height - mobjinfo[player->revitem].height)/2)
 						if (lockon)
-						{
-							player->mo->angle = R_PointToAngle2(player->mo->x, player->mo->y, lockon->x, lockon->y);
 							bullet = P_SpawnPointMissile(player->mo, lockon->x, lockon->y, zpos(lockon), player->revitem, player->mo->x, player->mo->y, zpos(player->mo));
-							if (!demoplayback)
-								P_SetPlayerAngle(player, player->mo->angle);
-						}
 						else
-						{
 							bullet = P_SpawnPointMissile(player->mo, player->mo->x + P_ReturnThrustX(NULL, player->mo->angle, FRACUNIT), player->mo->y + P_ReturnThrustY(NULL, player->mo->angle, FRACUNIT), zpos(player->mo), player->revitem, player->mo->x, player->mo->y, zpos(player->mo));
-							if (bullet)
-							{
-								bullet->flags &= ~MF_NOGRAVITY;
-								bullet->momx >>= 1;
-								bullet->momy >>= 1;
-							}
+
+						if (!P_MobjWasRemoved(bullet))
+						{
+							fixed_t corkup = bullet->scale>>1;
+							bullet->spritexscale += corkup;
+							bullet->spriteyscale += corkup;
+							bullet->spriteyoffset += corkup;
+							bullet->fuse = 15;
 						}
-						player->drawangle = player->mo->angle;
 #undef zpos
+						if (!player->powers[pw_justsprung])
+							player->drawangle = player->mo->angle;
 
 						player->pflags |= PF_SPINDOWN;
-						P_SetWeaponDelay(player, TICRATE/2);
+						P_SetWeaponDelay(player, TICRATE>>1);
 						if (player->pflags & PF_JUMPED) //ensure nojumpdamage is applied if needed
 						{
 							player->pflags |= P_GetJumpFlags(player);
@@ -8146,7 +8141,7 @@ static void P_SkidStuff(player_t *player)
 			if (player->skidtime > 8 && P_GetPlayerControlDirection(player) != 2)
 			{
 				player->skidtime = 0;
-				S_StopSound(player->mo);
+				S_StopSoundByID(player->mo, sfx_skid);
 				if (P_IsPlayerInState(player, S_PLAY_SKID))
 				{
 					P_SetMobjState(player->mo, S_PLAY_WALK);
@@ -8180,7 +8175,7 @@ static void P_SkidStuff(player_t *player)
 	else if (player->skidtime)
 	{
 		player->skidtime = 0;
-		S_StopSound(player->mo);
+		S_StopSoundByID(player->mo, sfx_skid);
 		if (P_IsPlayerInState(player, S_PLAY_SKID))
 		{
 			P_SetMobjState(player->mo, S_PLAY_WALK);

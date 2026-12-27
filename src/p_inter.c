@@ -3761,10 +3761,13 @@ boolean P_DamageMobj(mobj_t *target, mobj_t *inflictor, mobj_t *source, INT32 da
 
 		if (!force)
 		{
-			if (target->flags2 & MF2_FRET) // Currently flashing from being hit
+			if (target->flags2 & MF2_FRET) // currently flashing from being hit
 				return false;
 
-			if (target->type == MT_BLACKEGGMAN && (!source || !source->player || !source->player->powers[pw_super])) // Need super to directly damage OldBrak
+			if (target->type == MT_BLACKEGGMAN && (!source || !source->player || !source->player->powers[pw_super])) // need super to directly damage OldBrak
+				return false;
+
+			if (target->type == MT_FANG && inflictor && inflictor->type == MT_TNTBARREL) // Fang boss is immune to his own TNT
 				return false;
 		}
 

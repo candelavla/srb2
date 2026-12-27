@@ -10109,6 +10109,11 @@ static boolean P_FuseThink(mobj_t *mobj)
 	else switch (mobj->type)
 	{
 		// gargoyle and snowman handled in P_PushableThinker, not here
+	case MT_CORK:
+		mobj->flags &= ~MF_NOGRAVITY;
+		mobj->momx >>= 1;
+		mobj->momy >>= 1;
+		break;
 	case MT_THROWNGRENADE:
 	case MT_CYBRAKDEMON_NAPALM_BOMB_LARGE:
 		P_SetMobjState(mobj, mobj->info->deathstate);
@@ -10117,11 +10122,6 @@ static boolean P_FuseThink(mobj_t *mobj)
 	case MT_TNTBARREL:
 		P_KillMobj(mobj, NULL, NULL, 0);
 		break;
-	case MT_BLUEFLAG:
-	case MT_REDFLAG:
-		P_FlagFuseThink(mobj);
-		P_RemoveMobj(mobj);
-		return false;
 	case MT_FANG:
 		if (mobj->flags2 & MF2_SLIDEPUSH)
 		{
@@ -10191,6 +10191,11 @@ static boolean P_FuseThink(mobj_t *mobj)
 			S_StopSound(mobj);
 			S_StartSoundFromMobj(mobj, sfx_s3kc2l);
 		}
+		return false;
+	case MT_BLUEFLAG:
+	case MT_REDFLAG:
+		P_FlagFuseThink(mobj);
+		P_RemoveMobj(mobj);
 		return false;
 	case MT_PLAYER:
 		break; // don't remove

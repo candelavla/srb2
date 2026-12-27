@@ -2606,6 +2606,7 @@ void A_FireShot(void *data)
 	fixed_t z;
 	INT32 locvar1 = var1;
 	INT32 locvar2 = var2;
+	mobj_t *bullet;
 
 	if (LUA_CallAction(A_FIRESHOT, actor))
 		return;
@@ -2622,15 +2623,34 @@ void A_FireShot(void *data)
 	else
 		z = actor->z + FixedMul(48*FRACUNIT + locvar2*FRACUNIT, actor->scale);
 
-	P_SpawnXYZMissile(actor, actor->target, locvar1, actor->x, actor->y, z);
+	bullet = P_SpawnXYZMissile(actor, actor->target, locvar1, actor->x, actor->y, z);
 
-	if (!(actor->flags & MF_BOSS))
+	if (actor->flags & MF_BOSS)
+	{
+		if (!P_MobjWasRemoved(bullet) && bullet->type == MT_CORK)
+		{
+			fixed_t corkup = bullet->scale>>1;
+			bullet->spritexscale += corkup;
+			bullet->spriteyscale += corkup;
+			bullet->spriteyoffset += corkup;
+			bullet->fuse = 15;
+		}
+	}
+	else
 	{
 		if (ultimatemode)
-			actor->reactiontime = actor->info->reactiontime*TICRATE;
+		{
+			if (!P_MobjWasRemoved(bullet))
+				bullet->scale += bullet->scale>>1;
+
+			actor->reactiontime = actor->info->reactiontime*40;
+		}
 		else
-			actor->reactiontime = actor->info->reactiontime*TICRATE*2;
+		{
+			actor->reactiontime = actor->info->reactiontime*60;
+		}
 	}
+	
 }
 
 // Function: A_SuperFireShot
